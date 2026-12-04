@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Convertor</title>
+<style>
+:root{--bg:#0a0b0f;--card:#111319;--card2:#161922;--field:#0a0b0f;--border:#1f232e;--border2:#2a2f3d;--accent:#7c9cff;--accent-hover:#9bb3ff;--on-accent:#0a0b0f;--text:#e8eaf0;--muted:#8a90a2;--success:#4ade80;--warn:#fbbf24;--danger:#f87171;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 56px;font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(900px 340px at 50% -120px,#161a2b 0,transparent 70%),var(--bg);-webkit-font-smoothing:antialiased;text-align:center}
+.container{width:100%;max-width:1040px;margin:auto;display:flex;flex-direction:column;align-items:stretch;gap:16px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px}
+.tlv{display:flex;flex-direction:column;align-items:center;gap:6px;font:800 1.1rem/1 Inter,system-ui,sans-serif;color:var(--accent)}
+.tlv-txt{letter-spacing:.5em;padding-left:.5em}
+.crown{display:block;width:26px;height:17px;filter:drop-shadow(0 0 5px rgba(251,191,36,.35))}
+h1{font-size:1.7rem;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.subtitle{color:var(--muted);font-size:.9rem}
+.formats{color:var(--muted);font-size:.8rem;letter-spacing:.04em;max-width:560px;margin:0 auto}
+.dropzone{padding:34px 20px;border:1.5px dashed var(--border2);border-radius:var(--r);background:var(--card);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.dropzone:hover,.dropzone.dragover{border-color:var(--accent);background:var(--card2);box-shadow:0 0 0 4px #7c9cff1a}
+.dropzone .icon{display:flex;justify-content:center;color:var(--accent);margin-bottom:8px}
+.dropzone strong{display:block;font-weight:600;font-size:1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 14px;font:600 13px Inter,system-ui,sans-serif;color:var(--on-accent);background:var(--accent);border:1px solid transparent;border-radius:9px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:var(--accent-hover)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-sm{min-height:28px;padding:3px 10px;font-size:12px;border-radius:8px}
+.btn-outline{background:transparent;color:var(--text);border-color:var(--border2)}
+.btn-outline:hover{background:#ffffff08;border-color:var(--accent);color:var(--accent-hover)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tb-group,.stat,.note{background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;align-items:stretch}
+.tb-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 14px}
+.tb-label{font-size:.7rem;letter-spacing:.08em;color:var(--muted);margin-right:4px}
+.tb-group label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.83rem}
+input[type=text],select,.name-edit{background:var(--field);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font:12.5px ui-monospace,SFMono-Regular,Consolas,monospace;min-height:32px;max-width:100%;transition:border-color .15s,box-shadow .15s}
+select,select.name-edit{font-family:Inter,system-ui,sans-serif;font-size:13px;cursor:pointer;min-width:150px}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff26}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--border2);border-radius:8px;background:var(--field);cursor:pointer}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.stat{flex:1 1 130px;max-width:200px;padding:14px 16px}
+.stat .num{font-size:1.6rem;font-weight:600;line-height:1.1;color:#a5b4fc}
+.stat .label{font-size:.7rem;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+.stat.sel .num{color:var(--success)}
+.meta{color:var(--muted);font-size:.78rem}
+.v8grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.v8card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:.78rem}
+.v8card canvas{width:100%;height:auto;display:block;margin-bottom:8px;border-radius:8px;background:linear-gradient(45deg,#2a2f3d 25%,transparent 25%),linear-gradient(-45deg,#2a2f3d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a2f3d 75%),linear-gradient(-45deg,transparent 75%,#2a2f3d 75%);background-size:12px 12px;background-position:0 0,0 6px,6px -6px,-6px 0;background-color:#1a1d27}
+.rn{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.rn input{flex:1;min-width:0;width:100%}
+.rn .ext{color:var(--accent);font:600 12px ui-monospace,Consolas,monospace}
+.v8card .mt{color:var(--muted);margin:2px 0 8px}
+.v8card .bt{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center}
+.v8card .bt label{display:inline-flex;align-items:center;gap:5px;color:var(--muted);cursor:pointer}
+.empty{color:var(--muted);padding:28px;border:1px dashed var(--border2);border-radius:var(--r)}
+#errBox{display:none}
+.msg{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:8px 12px;border-radius:9px;margin-bottom:6px;font-size:.85rem;background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--warn)}
+.msg.err{border-left-color:var(--danger);background:#2a1418}
+.msg.ok{border-left-color:#3355d6}
+.msg-ic{flex:none;width:1.1em;text-align:center;font-weight:700;font-size:.85rem}
+.msg.ok .msg-ic{color:#3355d6}.msg.err .msg-ic{color:var(--danger)}.msg.warn .msg-ic{color:var(--warn)}
+.note{padding:16px 20px;border-left:3px solid var(--accent);font-size:.8rem;color:var(--muted)}
+.note strong{color:var(--text)}
+@media(max-width:640px){body{padding:24px 12px 40px}h1{font-size:1.35rem}.tb-group{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="tlv"><svg class="crown" viewBox="0 0 40 26" aria-hidden="true" focusable="false"><defs><linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeaa0"/><stop offset=".5" stop-color="#f4b93a"/><stop offset="1" stop-color="#b5750f"/></linearGradient></defs><path d="M5 19 2.5 7 12 13 20 3.5 28 13 37.5 7 35 19Z" fill="url(#crownGold)" stroke="#8a5a0e" stroke-width=".6" stroke-linejoin="round"/><rect x="5" y="19.6" width="30" height="4.4" rx="1.3" fill="url(#crownGold)" stroke="#8a5a0e" stroke-width=".6"/><g fill="#fff4bf"><circle cx="2.5" cy="6.4" r="1.7"/><circle cx="20" cy="2.6" r="1.8"/><circle cx="37.5" cy="6.4" r="1.7"/><circle cx="12" cy="21.8" r=".9"/><circle cx="20" cy="21.8" r=".9"/><circle cx="28" cy="21.8" r=".9"/></g></svg><span class="tlv-txt">TLV</span></div>
+    <h1>Image Convertor</h1>
+    <p class="subtitle">Courtesy of Statesman</p>
+  </header>
+
+  <div class="dropzone" id="dropzone">
+    <div class="icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+    <strong>Pick File</strong>
+    <input type="file" id="fileInput" accept="image/*,.tga,.bmp" multiple hidden>
+  </div>
+
+  <div id="errBox"></div>
+
+  <div class="stats" id="stats" style="display:none">
+    <div class="stat"><div class="num" id="sTotal">0</div><div class="label">Total</div></div>
+    <div class="stat sel"><div class="num" id="sSel">0</div><div class="label">Selected</div></div>
+  </div>
+
+  <div class="toolbar" id="toolbar" style="display:none">
+    <div class="tb-group">
+      <span class="tb-label">Convert to</span>
+      <select id="fmt" class="name-edit">
+        <option value="png">.png (lossless)</option>
+        <option value="bmp8">.bmp (8-bit)</option>
+        <option value="tga">.tga (32-bit)</option>
+      </select>
+      <label id="bgWrap" style="display:none" title="8-bit BMP has no transparency, so see-through areas are filled with this color">Background <input type="color" id="bg" value="#000000"></label>
+    </div>
+    <div class="tb-group">
+      <span class="tb-label">Selected</span>
+      <button class="btn" id="dlZip" disabled>Download ZIP</button>
+      <button class="btn btn-outline" id="selAll">Select all</button>
+      <button class="btn btn-outline" id="selNone">Select none</button>
+      <button class="btn btn-outline" id="clearAll">Clear</button>
+    </div>
+  </div>
+  <div class="meta" id="info"></div>
+
+  <div class="v8grid" id="grid"></div>
+  <div class="empty" id="empty">No images yet. Tap Pick File or drop images here.</div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const items=[];
+const FM={png:'.png',bmp8:'.bmp',tga:'.tga'};
+const ext=()=>FM[$('fmt').value];
+const clean=n=>(String(n).replace(/[\\\/:*?"<>|\x00-\x1f]+/g,'_').trim().replace(/^\.+/,'')||'image');
+const say=(k,t)=>{const d=document.createElement('div');d.className='msg '+k;
+  d.innerHTML='<span class="msg-ic">'+(k==='err'?'✕':k==='ok'?'✓':'!')+'</span><span class="msg-tx"></span>';
+  d.lastChild.textContent=t;$('errBox').appendChild(d);$('errBox').style.display='block'};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const kb=n=>n>1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+/* ---------- TGA reader (browsers can't open TGA) ---------- */
+function decodeTGA(u){
+  const idl=u[0],cm=u[1],ty=u[2],w=u[12]|u[13]<<8,h=u[14]|u[15]<<8,bpp=u[16],ds=u[17];
+  if(cm||![2,3,10,11].includes(ty)||![8,16,24,32].includes(bpp)||!w||!h)throw new Error('this TGA type is not supported');
+  const px=bpp>>3,out=new Uint8ClampedArray(w*h*4);let p=18+idl,n=0,anyA=false;
+  const put=(s)=>{let r,g,b,a=255;
+    if(px===4){b=u[s];g=u[s+1];r=u[s+2];a=u[s+3]}
+    else if(px===3){b=u[s];g=u[s+1];r=u[s+2]}
+    else if(px===2){const v=u[s]|u[s+1]<<8;r=(v>>10&31)*255/31;g=(v>>5&31)*255/31;b=(v&31)*255/31}
+    else r=g=b=u[s];
+    const o=n*4;out[o]=r;out[o+1]=g;out[o+2]=b;out[o+3]=a;if(a)anyA=true;n++};
+  const total=w*h;
+  if(ty<9){while(n<total&&p+px<=u.length){put(p);p+=px}}
+  else{while(n<total&&p<u.length){const hd=u[p++],c=(hd&127)+1;
+    if(hd&128){const s=p;p+=px;for(let i=0;i<c&&n<total;i++)put(s)}
+    else for(let i=0;i<c&&n<total;i++){put(p);p+=px}}}
+  if(!anyA)for(let i=3;i<out.length;i+=4)out[i]=255;
+  const c=mk(w,h),x=c.getContext('2d');
+  const id=new ImageData(out,w,h);
+  if(!(ds&0x20)){const r=new Uint8ClampedArray(out.length),rs=w*4;for(let y=0;y<h;y++)r.set(out.subarray(y*rs,y*rs+rs),(h-1-y)*rs);x.putImageData(new ImageData(r,w,h),0,0)}
+  else x.putImageData(id,0,0);
+  return c;
+}
+
+/* ---------- encoders ---------- */
+function encTGA(w,h,d){
+  const b=new Uint8Array(18+w*h*4),v=new DataView(b.buffer);
+  b[2]=2;v.setUint16(12,w,true);v.setUint16(14,h,true);b[16]=32;b[17]=0x28;
+  for(let i=0,o=18;i<w*h;i++,o+=4){b[o]=d[i*4+2];b[o+1]=d[i*4+1];b[o+2]=d[i*4];b[o+3]=d[i*4+3]}
+  return b;
+}
+function quant(d,w,h,bg){
+  const n=w*h,col=new Uint32Array(n);
+  for(let i=0;i<n;i++){const a=d[i*4+3];let r=d[i*4],g=d[i*4+1],b=d[i*4+2];
+    if(a<255){r=(r*a+bg[0]*(255-a))/255|0;g=(g*a+bg[1]*(255-a))/255|0;b=(b*a+bg[2]*(255-a))/255|0}
+    col[i]=r<<16|g<<8|b}
+  const idx=new Uint8Array(n),pal=[];
+  const map=new Map();let exact=true;
+  for(let i=0;i<n;i++){const k=col[i];if(!map.has(k)){if(map.size>=256){exact=false;break}map.set(k,map.size)}}
+  if(exact){map.forEach((v,k)=>{pal[v]=[k>>16,k>>8&255,k&255]});for(let i=0;i<n;i++)idx[i]=map.get(col[i]);return{pal,idx}}
+  const step=Math.max(1,Math.floor(n/60000)),s=[];
+  for(let i=0;i<n;i+=step)s.push(col[i]);
+  const ch=(c,k)=>c>>(16-8*k)&255;
+  let boxes=[s];
+  while(boxes.length<256){
+    let bi=-1,best=0,bk=0;
+    boxes.forEach((bx,i)=>{if(bx.length<2)return;
+      for(let k=0;k<3;k++){let lo=255,hi=0;for(const c of bx){const v=ch(c,k);if(v<lo)lo=v;if(v>hi)hi=v}
+        const sc=(hi-lo)*Math.sqrt(bx.length);if(sc>best){best=sc;bi=i;bk=k}}});
+    if(bi<0)break;
+    const bx=boxes[bi].sort((a,b)=>ch(a,bk)-ch(b,bk)),m=bx.length>>1;
+    boxes.splice(bi,1,bx.slice(0,m),bx.slice(m));
+  }
+  boxes.forEach(bx=>{let r=0,g=0,b=0;for(const c of bx){r+=c>>16;g+=c>>8&255;b+=c&255}const L=bx.length||1;pal.push([r/L|0,g/L|0,b/L|0])});
+  const cache=new Int16Array(32768).fill(-1);
+  for(let i=0;i<n;i++){const c=col[i],key=(c>>19&31)<<10|(c>>11&31)<<5|(c>>3&31);let j=cache[key];
+    if(j<0){const r=c>>16,g=c>>8&255,b=c&255;let bd=1e9;j=0;
+      for(let q=0;q<pal.length;q++){const p=pal[q],dd=(p[0]-r)**2+(p[1]-g)**2+(p[2]-b)**2;if(dd<bd){bd=dd;j=q}}
+      cache[key]=j}
+    idx[i]=j}
+  return{pal,idx};
+}
+function encBMP8(w,h,d,bg){
+  const rs=(w+3)&~3,sz=rs*h,off=54+1024,b=new Uint8Array(off+sz),v=new DataView(b.buffer);
+  b[0]=66;b[1]=77;v.setUint32(2,off+sz,true);v.setUint32(10,off,true);v.setUint32(14,40,true);
+  v.setInt32(18,w,true);v.setInt32(22,h,true);v.setUint16(26,1,true);v.setUint16(28,8,true);v.setUint32(34,sz,true);
+  v.setUint32(46,256,true);v.setUint32(50,256,true);
+  const q=quant(d,w,h,bg);
+  q.pal.forEach((c,i)=>{b[54+i*4]=c[2];b[55+i*4]=c[1];b[56+i*4]=c[0]});
+  for(let y=0;y<h;y++)b.set(q.idx.subarray(y*w,y*w+w),off+(h-1-y)*rs);
+  return b;
+}
+async function encode(it){
+  const f=$('fmt').value,c=it.cv;
+  if(f==='png'){const bl=await new Promise(r=>c.toBlob(r,'image/png'));if(!bl)throw new Error('could not export PNG');return new Uint8Array(await bl.arrayBuffer())}
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  if(f==='tga')return encTGA(c.width,c.height,d);
+  const h=$('bg').value,bg=[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+  return encBMP8(c.width,c.height,d,bg);
+}
+
+/* ---------- ZIP (store) ---------- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;const now=new Date();
+  const dt=((now.getFullYear()-1980)<<9|(now.getMonth()+1)<<5|now.getDate())&0xFFFF,tm=(now.getHours()<<11|now.getMinutes()<<5|now.getSeconds()>>1)&0xFFFF;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new Uint8Array(30+nm.length),lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(10,tm,true);lv.setUint16(12,dt,true);
+    lv.setUint32(14,crc,true);lv.setUint32(18,sz,true);lv.setUint32(22,sz,true);lv.setUint16(26,nm.length,true);lh.set(nm,30);
+    const ch=new Uint8Array(46+nm.length),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(12,tm,true);cv.setUint16(14,dt,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,sz,true);cv.setUint32(24,sz,true);cv.setUint16(28,nm.length,true);cv.setUint32(42,off,true);ch.set(nm,46);
+    parts.push(lh,f.data);cd.push(ch);off+=lh.length+sz;
+  }
+  let cs=0;cd.forEach(c=>cs+=c.length);
+  const e=new Uint8Array(22),ev=new DataView(e.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[e]),{type:'application/zip'});
+}
+function save(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ---------- UI ---------- */
+function refresh(){
+  const sel=items.filter(i=>i.sel).length;
+  $('sTotal').textContent=items.length;$('sSel').textContent=sel;
+  $('stats').style.display=$('toolbar').style.display=items.length?'':'none';
+  $('empty').style.display=items.length?'none':'';
+  $('dlZip').disabled=!sel;
+  document.querySelectorAll('.ext').forEach(e=>e.textContent=ext());
+}
+function card(it){
+  const d=document.createElement('div');d.className='v8card';
+  const t=mk(1,1),s=Math.min(1,320/Math.max(it.cv.width,it.cv.height));
+  t.width=Math.max(1,Math.round(it.cv.width*s));t.height=Math.max(1,Math.round(it.cv.height*s));
+  const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(it.cv,0,0,t.width,t.height);
+  d.appendChild(t);
+  const rn=document.createElement('div');rn.className='rn';
+  const inp=document.createElement('input');inp.type='text';inp.value=it.name;inp.title='Rename before download';inp.spellcheck=false;
+  inp.addEventListener('input',()=>{it.name=inp.value});
+  const ex=document.createElement('span');ex.className='ext';
+  rn.append(inp,ex);d.appendChild(rn);
+  const mt=document.createElement('div');mt.className='mt';
+  mt.textContent=it.cv.width+'×'+it.cv.height+' px · '+kb(it.size);d.appendChild(mt);
+  const bt=document.createElement('div');bt.className='bt';
+  const lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=it.sel;
+  cb.addEventListener('change',()=>{it.sel=cb.checked;refresh()});
+  lb.append(cb,'Download');
+  const dl=document.createElement('button');dl.className='btn btn-sm';dl.textContent='Download';
+  dl.onclick=async()=>{dl.disabled=true;try{const data=await encode(it);save(new Blob([data]),clean(it.name)+ext())}catch(e){say('err',it.name+': '+(e.message||e))}dl.disabled=false};
+  const rm=document.createElement('button');rm.className='btn btn-sm btn-outline';rm.textContent='Remove';
+  rm.onclick=()=>{items.splice(items.indexOf(it),1);d.remove();refresh()};
+  bt.append(lb,dl,rm);d.appendChild(bt);
+  it.el=d;return d;
+}
+async function addFiles(list){
+  $('errBox').innerHTML='';$('errBox').style.display='none';
+  let added=0;
+  for(const f of Array.from(list)){
+    try{
+      let cv;
+      if(/\.tga$/i.test(f.name))cv=decodeTGA(new Uint8Array(await f.arrayBuffer()));
+      else{const bm=await createImageBitmap(f);cv=mk(bm.width,bm.height);cv.getContext('2d').drawImage(bm,0,0);if(bm.close)bm.close()}
+      const it={name:f.name.replace(/\.[^.]+$/,''),size:f.size,cv,sel:true};
+      items.push(it);$('grid').appendChild(card(it));added++;
+    }catch(e){say('err',f.name+': could not read this image ('+((e&&e.message)||e)+').')}
+  }
+  refresh();
+}
+$('dropzone').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+['dragenter','dragover'].forEach(t=>$('dropzone').addEventListener(t,e=>{e.preventDefault();$('dropzone').classList.add('dragover')}));
+['dragleave','drop'].forEach(t=>$('dropzone').addEventListener(t,e=>{e.preventDefault();$('dropzone').classList.remove('dragover')}));
+$('dropzone').addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+$('fmt').onchange=()=>{$('bgWrap').style.display=$('fmt').value==='bmp8'?'':'none';refresh()};
+const setAll=v=>{items.forEach(i=>{i.sel=v;i.el.querySelector('input[type=checkbox]').checked=v});refresh()};
+$('selAll').onclick=()=>setAll(true);$('selNone').onclick=()=>setAll(false);
+$('clearAll').onclick=()=>{items.length=0;$('grid').innerHTML='';$('info').textContent='';refresh()};
+$('dlZip').onclick=async()=>{
+  const sel=items.filter(i=>i.sel);if(!sel.length)return;
+  const b=$('dlZip');b.disabled=true;const files=[],used=new Set();
+  try{
+    for(let n=0;n<sel.length;n++){
+      $('info').textContent='Converting '+(n+1)+' / '+sel.length+'…';
+      await new Promise(r=>setTimeout(r,10));
+      const it=sel[n],base=clean(it.name);let nm=base+ext(),k=1;
+      while(used.has(nm.toLowerCase()))nm=base+'_'+(k++)+ext();
+      used.add(nm.toLowerCase());files.push({name:nm,data:await encode(it)});
+    }
+    save(makeZip(files),'converted_images.zip');
+    $('info').textContent='';
+  }catch(e){$('info').textContent='';say('err','Convert failed: '+((e&&e.message)||e))}
+  b.disabled=!items.some(i=>i.sel);
+};
+refresh();
+</script>
+</body>
+</html>
